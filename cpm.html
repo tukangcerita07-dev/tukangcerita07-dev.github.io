@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alat Optimasi CPM Adsterra — Virtual Android Space</title>
+<meta name="description" content="Alat gratis menghitung eCPM, proyeksi pendapatan iklan, dan rekomendasi optimasi CPM yang sah: format iklan, posisi, negara trafik, dan keterlibatan pengunjung.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#07111f;--panel:#0d2036;--panel2:#14194d;--cyan:#00d4ff;--purple:#7c4dff;--green:#00e6a0;--text:#eef6ff;--muted:#aec2db;--line:#1e3a5c;--warn:#ffd54f}
+  body{background:radial-gradient(900px 500px at 80% -10%,#123a6b 0%,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 18px 56px}
+  h1{font-size:clamp(25px,6vw,38px);color:var(--cyan);line-height:1.15}
+  .sub{color:var(--muted);margin-top:8px;font-size:16px}
+  .card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:22px}
+  h2{font-size:20px;color:var(--cyan);margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+  input,select{width:100%;background:#08182c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+  .hint{color:var(--muted);font-size:13px;margin-top:4px}
+  .checks{display:grid;gap:10px}
+  .checks label{display:flex;gap:10px;align-items:flex-start;font-weight:600;background:rgba(0,212,255,.06);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+  .checks input{width:auto;margin-top:3px;transform:scale(1.25)}
+  .checks small{display:block;color:var(--muted);font-weight:400}
+  button{width:100%;margin-top:18px;background:linear-gradient(90deg,var(--green),#00b8ff);color:#04222e;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:900;cursor:pointer}
+  .results{display:none}
+  .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .stat{background:#08182c;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat .v{font-size:26px;font-weight:900;color:var(--green)}
+  .stat .k{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .scorebar{height:16px;background:#08182c;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .scorefill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan),var(--green));transition:width .5s}
+  ul.reco{padding-left:20px;display:grid;gap:10px;margin-top:6px}
+  ul.reco b{color:var(--cyan)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+  th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted)}
+  .warn{border:1px solid #8a6d1f;background:rgba(255,196,0,.08);border-radius:14px;padding:14px 16px;margin-top:22px;font-size:15px}
+  .warn b{color:var(--warn)}
+  footer{margin-top:36px;color:var(--muted);font-size:14px;text-align:center}
+  a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛠️ Alat Optimasi CPM</h1>
+  <p class="sub">Hitung CPM kamu sekarang, lihat proyeksi cuannya, dan dapat rekomendasi cara menaikkannya <b>secara sah</b>: format iklan, posisi, negara trafik, dan keterlibatan pengunjung. Dibangun oleh TikTok @ryx_ob.</p>
+
+  <div class="card">
+    <h2>1. Angka kamu sekarang</h2>
+    <div class="grid">
+      <div>
+        <label for="impressions">Tayangan iklan per hari</label>
+        <input id="impressions" type="number" min="0" value="1000">
+        <p class="hint">Lihat di statistik Adsterra. Belum ada data? Isi perkiraan pengunjung harian.</p>
+      </div>
+      <div>
+        <label for="earnings">Pendapatan per hari (USD)</label>
+        <input id="earnings" type="number" min="0" step="0.01" value="0.50">
+        <p class="hint">Kalau belum ada pendapatan, isi perkiraan. CPM dihitung dari angka ini.</p>
+      </div>
+      <div>
+        <label for="geo">Pengunjung terbanyak dari</label>
+        <select id="geo">
+          <option value="id" selected>Indonesia</option>
+          <option value="sea">Asia Tenggara lain</option>
+          <option value="in">India / Pakistan / Bangladesh</option>
+          <option value="latam">Amerika Latin (Brasil, Meksiko)</option>
+          <option value="eu">Eropa (Jerman, Prancis, Inggris)</option>
+          <option value="us">Amerika Serikat / Kanada / Australia</option>
+        </select>
+        <p class="hint">Negara pengunjung adalah penentu CPM terbesar.</p>
+      </div>
+      <div>
+        <label for="device">Perangkat terbanyak</label>
+        <select id="device">
+          <option value="android" selected>Android</option>
+          <option value="ios">iPhone / iOS</option>
+          <option value="desktop">Komputer / laptop</option>
+        </select>
+      </div>
+      <div>
+        <label for="position">Posisi iklan utama</label>
+        <select id="position">
+          <option value="top">Atas halaman, langsung terlihat</option>
+          <option value="middle" selected>Tengah halaman</option>
+          <option value="bottom">Bawah / footer</option>
+          <option value="hidden">Harus scroll jauh / jarang terlihat</option>
+        </select>
+      </div>
+      <div>
+        <label for="session">Pengunjung betah berapa lama?</label>
+        <select id="session">
+          <option value="short">Di bawah 10 detik, langsung pergi</option>
+          <option value="medium" selected>Sekitar 30 detik – 1 menit</option>
+          <option value="long">Lebih dari 1 menit, baca-baca dulu</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Format iklan yang sudah terpasang</h2>
+    <div class="checks">
+      <label><input type="checkbox" class="fmt" value="native" checked><span>Native Banner<small>Tampil menyatu dengan isi halaman, tampil otomatis tanpa klik.</small></span></label>
+      <label><input type="checkbox" class="fmt" value="banner" checked><span>Banner (300×250 / ukuran mobile)<small>Banner standar, CPM biasanya paling rendah tapi stabil.</small></span></label>
+      <label><input type="checkbox" class="fmt" value="social"><span>Social Bar<small>Notifikasi melayang di halaman. Kombinasi resmi yang disarankan Adsterra: Social Bar + Native.</small></span></label>
+      <label><input type="checkbox" class="fmt" value="smartlink" checked><span>Smartlink / Direct Link<small>Tombol link iklan, dibayar saat ditekan pengguna.</small></span></label>
+      <label><input type="checkbox" class="fmt" value="popunder"><span>Popunder<small>CPM tertinggi, tapi membuka tab iklan dan bisa bikin pengunjung kabur.</small></span></label>
+    </div>
+    <button id="calc" type="button">Hitung CPM &amp; Rekomendasi</button>
+  </div>
+
+  <div class="card results" id="results">
+    <h2>Hasil kamu</h2>
+    <div class="big">
+      <div class="stat"><div class="v" id="ecpm">$0</div><div class="k">CPM sekarang</div></div>
+      <div class="stat"><div class="v" id="permonth">$0</div><div class="k">Perkiraan / bulan</div></div>
+      <div class="stat"><div class="v" id="to5">–</div><div class="k">Hari menuju $5</div></div>
+      <div class="stat"><div class="v" id="to25">–</div><div class="k">Hari menuju $25</div></div>
+    </div>
+    <h2 style="margin-top:24px">Skor optimasi: <span id="score">0</span>/100</h2>
+    <div class="scorebar"><div class="scorefill" id="scorefill"></div></div>
+    <h2 style="margin-top:24px">Rekomendasi prioritas buat kamu</h2>
+    <ul class="reco" id="reco"></ul>
+    <h2 style="margin-top:24px">Kalau CPM naik, cuannya segini</h2>
+    <table>
+      <thead><tr><th>Skenario</th><th>CPM</th><th>/ hari</th><th>/ bulan</th><th>Hari ke $25</th></tr></thead>
+      <tbody id="scenarios"></tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">Skenario adalah simulasi hitungan, bukan janji. CPM asli ditentukan lelang pengiklan Adsterra dan berubah tiap hari.</p>
+  </div>
+
+  <div class="warn"><b>Yang alat ini tidak lakukan:</b> klik otomatis, refresh iklan otomatis, trafik bot, VPN untuk memalsukan negara, atau menyuruh orang klik iklan. Itu semua pelanggaran Adsterra — akun bisa diblokir dan saldo hangus. CPM naik yang awet cuma dari trafik asli, format dan posisi yang benar, dan pengunjung yang betah.</div>
+
+  <footer>
+    <p><a href="./">← Halaman download Virtual Android Space</a> &bull; Alat Optimasi CPM oleh TikTok @ryx_ob</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function days(target,perDay){if(perDay<=0)return "–";var d=Math.ceil(target/perDay);return d>3650?">10 thn":d.toLocaleString("id-ID")}
+  function calc(){
+    var imp=Math.max(0,parseFloat($("impressions").value)||0);
+    var earn=Math.max(0,parseFloat($("earnings").value)||0);
+    var ecpm=imp>0?earn/imp*1000:0;
+    var fmts={};document.querySelectorAll(".fmt").forEach(function(c){fmts[c.value]=c.checked});
+    var geo=$("geo").value,device=$("device").value,pos=$("position").value,sess=$("session").value;
+    var score=0,reco=[];
+    // GEO (max 25)
+    var geoScore={us:25,eu:22,latam:13,sea:9,id:8,in:5}[geo];score+=geoScore;
+    if(geo==="id"||geo==="sea"||geo==="in")reco.push("<b>Kejar trafik negara mahal.</b> Pengunjung Amerika/Eropa bisa bernilai berkali lipat dari trafik Asia untuk iklan yang sama. Caranya: buat versi bahasa Inggris halamanmu dan konten Inggris (judul, caption, hashtag global) supaya penonton luar ikut masuk. Trafik Indonesia tetap jalan, ini tambahan.");
+    // Format mix (max 30)
+    var fmtScore=0;
+    if(fmts.native)fmtScore+=10;
+    if(fmts.social)fmtScore+=12;
+    if(fmts.smartlink)fmtScore+=5;
+    if(fmts.banner)fmtScore+=3;
+    if(fmts.popunder)fmtScore+=8;
+    if(fmtScore>30)fmtScore=30;
+    score+=fmtScore;
+    if(!fmts.social)reco.push("<b>Tambahkan Social Bar.</b> Adsterra sendiri menyarankan kombinasi Social Bar + Native Banner (dan Social Bar + Smartlink). Social Bar tampil otomatis di halaman tanpa klik dan biasanya CPM-nya di atas banner biasa.");
+    if(!fmts.native)reco.push("<b>Pasang Native Banner.</b> Format ini menyatu dengan isi halaman, tampil otomatis, dan lebih disukai pengiklan daripada banner standar.");
+    if(!fmts.popunder)reco.push("<b>Popunder itu pilihan, bukan kewajiban.</b> CPM-nya memang paling tinggi, tapi membuka tab iklan bisa bikin pengunjung download kabur dan tidak balik. Kalau mau coba, uji beberapa hari lalu bandingkan pendapatan totalnya, bukan CPM-nya saja.");
+    var fmtCount=Object.keys(fmts).filter(function(k){return fmts[k]}).length;
+    if(fmtCount>=5)reco.push("<b>Kurangi kepadatan iklan.</b> Terlalu banyak format sekaligus bikin halaman berat dan pengunjung pergi sebelum iklan termuat. Dua sampai tiga format yang kombinasinya benar biasanya lebih cuan daripada lima sekaligus.");
+    // Position (max 20)
+    var posScore={top:20,middle:14,bottom:6,hidden:2}[pos];score+=posScore;
+    if(pos==="bottom"||pos==="hidden")reco.push("<b>Pindahkan iklan ke posisi yang terlihat.</b> Iklan di footer atau yang harus scroll jauh jarang terlihat, nilainya rendah. Taruh satu unit di bagian atas/tengah yang langsung terlihat di HP, tapi jangan menempel tombol download supaya tidak ada klik tidak sengaja.");
+    if(pos==="middle")reco.push("<b>Uji satu unit lebih ke atas.</b> Posisi tengah sudah lumayan. Coba geser satu unit ke area yang langsung terlihat tanpa scroll, lalu bandingkan statistiknya seminggu.");
+    // Session (max 15)
+    var sessScore={long:15,medium:10,short:3}[sess];score+=sessScore;
+    if(sess!=="long")reco.push("<b>Bikin pengunjung betah.</b> Pengunjung yang tinggal lebih lama dan membaca isi halaman menaikkan nilai iklan. Tambahkan isi yang berguna: fitur, cara install, tanya-jawab, catatan update. Halaman cepat dibuka juga penting, iklan harus termuat sebelum pengunjung pergi.");
+    // Device (max 10)
+    var devScore={ios:10,desktop:8,android:5}[device];score+=devScore;
+    if(device==="android")reco.push("<b>Trafik Android itu normal, tapi nilainya di bawah iOS/komputer.</b> Kamu tidak bisa mengubah HP pengunjung, jadi fokus ke tuas lain: negara trafik, format, posisi, dan jumlah pengunjung asli.");
+    if(imp<1000)reco.push("<b>Volume dulu, baru nilai CPM.</b> Di bawah seribu tayangan per hari, angka CPM naik-turun liar dan belum bisa dinilai. Fokus datangkan pengunjung asli (bio TikTok, konten rutin, grup yang relevan) sampai datanya cukup, baru utak-atik format.");
+    if(reco.length===0)reco.push("<b>Sudah rapi.</b> Tinggal jaga trafik asli tetap naik dan bandingkan statistik per format tiap minggu; yang CPM-nya jelek terus, ganti posisinya.");
+    $("ecpm").textContent=money(ecpm);
+    $("permonth").textContent=money(earn*30);
+    $("to5").textContent=days(5,earn);
+    $("to25").textContent=days(25,earn);
+    $("score").textContent=score;
+    $("scorefill").style.width=score+"%";
+    $("reco").innerHTML=reco.map(function(r){return "<li>"+r+"</li>"}).join("");
+    var rows=[["Sekarang",1],["CPM naik 1,5×",1.5],["CPM naik 2×",2],["CPM naik 3×",3]];
+    $("scenarios").innerHTML=rows.map(function(r){
+      var c=ecpm*r[1],d=earn*r[1];
+      return "<tr><td>"+r[0]+"</td><td>"+money(c)+"</td><td>"+money(d)+"</td><td>"+money(d*30)+"</td><td>"+days(25,d)+"</td></tr>";
+    }).join("");
+    $("results").style.display="block";
+    $("results").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("calc").addEventListener("click",calc);
+})();
+</script>
+</body>
+</html>
